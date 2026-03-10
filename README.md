@@ -8,7 +8,7 @@ AWS Bedrock AgentCore allows you to deploy and operate AI agents at scale. By cr
 
 ## Why Programmatic Access Tokens (PAT)?
 
-Unlike browser-based integrations (like QuickSight), AgentCore requires **programmatic, machine-to-machine authentication**. Here's why PAT tokens are the right choice:
+Unlike browser-based integrations (like Quick Suite), AgentCore requires **programmatic, machine-to-machine authentication**. Here's why PAT tokens are the right choice:
 
 | Authentication Method | How It Works | AgentCore Compatible? |
 |-----------------------|--------------|----------------------|
