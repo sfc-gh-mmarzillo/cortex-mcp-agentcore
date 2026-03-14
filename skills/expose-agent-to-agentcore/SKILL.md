@@ -7,6 +7,15 @@ description: "Expose a Cortex Agent to AWS Bedrock AgentCore via Snowflake Manag
 
 Exposes an existing Snowflake Cortex Agent to AWS Bedrock AgentCore via Snowflake Managed MCP (Model Context Protocol) using Programmatic Access Token (PAT) authentication.
 
+## When to Use
+
+Use this skill when someone asks:
+- "How do I connect my Cortex Agent to AWS Bedrock AgentCore?"
+- "Set up an MCP server for AgentCore"
+- "Expose my Snowflake agent to AWS"
+- "Configure PAT token auth for MCP"
+- "Create an AgentCore gateway for Snowflake"
+
 ## Prerequisites
 
 - An existing Cortex Agent in Snowflake
@@ -94,19 +103,16 @@ CREATE USER IF NOT EXISTS <AGENT>_MCP_USER
 Service users require a network policy to generate PAT tokens. Create one that allows AWS IP ranges:
 
 ```sql
--- Create network rule for AWS (adjust CIDR as needed for your AWS region)
 CREATE OR REPLACE NETWORK RULE <AGENT>_AWS_NETWORK_RULE
     TYPE = IPV4
-    VALUE_LIST = ('0.0.0.0/0')  -- Restrict this to AWS IP ranges in production
+    VALUE_LIST = ('0.0.0.0/0')
     MODE = INGRESS
     COMMENT = 'Network rule for AgentCore access';
 
--- Create network policy
 CREATE OR REPLACE NETWORK POLICY <AGENT>_MCP_NETWORK_POLICY
     ALLOWED_NETWORK_RULE_LIST = ('<AGENT>_AWS_NETWORK_RULE')
     COMMENT = 'Network policy for AgentCore PAT access';
 
--- Attach to user
 ALTER USER <AGENT>_MCP_USER SET NETWORK_POLICY = '<AGENT>_MCP_NETWORK_POLICY';
 ```
 
@@ -138,14 +144,11 @@ ALTER USER <AGENT>_MCP_USER SET AUTHENTICATION POLICY = <AGENT>_MCP_AUTH_POLICY;
 Create a role for MCP access and generate the PAT token:
 
 ```sql
--- Create dedicated role
 CREATE ROLE IF NOT EXISTS <AGENT>_MCP_ROLE
     COMMENT = 'Role for AgentCore MCP access to <AGENT>';
 
--- Grant role to service user
 GRANT ROLE <AGENT>_MCP_ROLE TO USER <AGENT>_MCP_USER;
 
--- Generate PAT token (valid for 90 days)
 ALTER USER <AGENT>_MCP_USER ADD PROGRAMMATIC ACCESS TOKEN <AGENT>_MCP_PAT
     EXPIRATION_TIME_IN_DAYS = 90
     ROLE = <AGENT>_MCP_ROLE
@@ -176,7 +179,6 @@ You will need this token for AWS AgentCore configuration.
 **Review these grants with the user before executing:**
 
 ```sql
--- Grant MCP server and agent access to the role
 GRANT USAGE ON DATABASE <DATABASE> TO ROLE <AGENT>_MCP_ROLE;
 GRANT USAGE ON SCHEMA <DATABASE>.<SCHEMA> TO ROLE <AGENT>_MCP_ROLE;
 GRANT USAGE ON MCP SERVER <DATABASE>.<SCHEMA>.<AGENT>_MCP_SERVER TO ROLE <AGENT>_MCP_ROLE;
@@ -188,10 +190,8 @@ GRANT SELECT ON ALL TABLES IN SCHEMA <DATABASE>.<SCHEMA> TO ROLE <AGENT>_MCP_ROL
 **Optional grants (ask user if needed):**
 
 ```sql
--- If agent uses a semantic model stage:
 GRANT READ ON STAGE <DATABASE>.<SCHEMA>.<STAGE_NAME> TO ROLE <AGENT>_MCP_ROLE;
 
--- If agent uses Cortex Search:
 GRANT USAGE ON CORTEX SEARCH SERVICE <DATABASE>.<SCHEMA>.<SERVICE_NAME> TO ROLE <AGENT>_MCP_ROLE;
 ```
 
@@ -388,10 +388,7 @@ aws bedrock-agentcore-control delete-gateway \
 
 **Snowflake Resources:**
 ```sql
--- Remove PAT token
 ALTER USER <AGENT>_MCP_USER DROP PROGRAMMATIC ACCESS TOKEN <AGENT>_MCP_PAT;
-
--- Drop objects
 DROP MCP SERVER IF EXISTS <DATABASE>.<SCHEMA>.<AGENT>_MCP_SERVER;
 DROP USER IF EXISTS <AGENT>_MCP_USER;
 DROP ROLE IF EXISTS <AGENT>_MCP_ROLE;
@@ -411,7 +408,4 @@ DROP AUTHENTICATION POLICY IF EXISTS <AGENT>_MCP_AUTH_POLICY;
 
 ## Output
 
-- Snowflake MCP Server exposing Cortex Agent
-- Service user with PAT token for authentication
-- AWS AgentCore Gateway with MCP target
-- Working connection between AgentCore and Snowflake Agent
+A fully configured connection between a Snowflake Cortex Agent and AWS Bedrock AgentCore, including: MCP Server, service user with PAT authentication, network/auth policies, AWS gateway with credential provider, and a verified gateway target.

@@ -1,0 +1,17 @@
+skill_name: "expose-agent-to-agentcore"
+skill_type: "external"
+promotion_stage: "draft"
+
+validation:
+  testers:
+    count: 0
+    names: []
+
+evidence_links:
+  - https://github.com/sfc-gh-mmarzillo/cortex-mcp-agentcore
+
+notes: |
+  Exposes a Snowflake Cortex Agent to AWS Bedrock AgentCore via
+  Managed MCP using PAT token authentication. Covers MCP server
+  creation, service user setup, network/auth policies, and AWS
+  gateway configuration.
